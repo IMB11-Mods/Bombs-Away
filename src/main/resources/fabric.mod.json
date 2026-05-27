@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "bombsaway",
+  "version": "${version}",
+  "name": "Bombs Away!",
+  "description": "A server-sided mod which allows TNT to be dropped on the peasants that don't have an elytra.",
+  "authors": [
+    "IMB11",
+    "cassiancc"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/bombs-away"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.imb11.bombsaway.platform.FabricEntrypoint"
+    ]
+  },
+  "mixins": [
+    "bombsaway.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.4",
+    "minecraft": "${minecraft}"
+  }
+}

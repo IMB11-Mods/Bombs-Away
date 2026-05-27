@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+license = "MIT"
+
+[[mods]]
+modId = "bombsaway"
+displayName = "Bombs Away!"
+version = "${version}"
+displayURL = "https://modrinth.com/mod/bombs-away"
+logoFile = "icon.png"
+authors = "IMB11, cassiancc"
+description = '''A server-sided mod which allows TNT to be dropped on the peasants that don't have an elytra.'''
+
+[[mixins]]
+config = "bombsaway.mixins.json"
+
+[[dependencies.bombsaway]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.181,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.bombsaway]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"

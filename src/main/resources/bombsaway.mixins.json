@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.imb11.bombsaway.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PrimedTntAccessor",
+    "ServerPlayerMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "refmap": "bombsaway-refmap.json"
+}
