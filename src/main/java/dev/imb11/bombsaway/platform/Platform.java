@@ -1,4 +1,4 @@
-package dev.imb11.bombsaway;
+package dev.imb11.bombsaway.platform;
 
 //? fabric {
 import net.fabricmc.loader.api.FabricLoader;

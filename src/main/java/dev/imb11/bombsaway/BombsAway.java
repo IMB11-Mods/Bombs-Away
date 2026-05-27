@@ -1,12 +1,13 @@
 package dev.imb11.bombsaway;
 
+import dev.imb11.bombsaway.compat.GlidersCompat;
+import dev.imb11.bombsaway.config.BombsAwayConfig;
 import dev.imb11.bombsaway.mixin.PrimedTntAccessor;
+import dev.imb11.bombsaway.platform.Platform;
 import dev.imb11.bombsaway.util.ForceMultiplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-//? if >26 {
 import net.minecraft.core.component.DataComponents;
-//?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -17,18 +18,19 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @NullMarked
 public class BombsAway {
@@ -37,6 +39,7 @@ public class BombsAway {
     public static @Nullable TagKey<Item> TNT_IGNITERS;
     public static Map<Item, Holder.Reference<EntityType<?>>> ITEMS_TO_ENTITIES = new HashMap<>();
     public static ArrayList<Item> ITEMS_THAT_REQUIRE_IGNITION = new ArrayList<>();
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public static void onInitialize() {
         System.out.println("Bombs away!");
@@ -51,26 +54,28 @@ public class BombsAway {
         for (Map.Entry<String, String> itemsToEntity : BombsAway.CONFIG.items_to_entities) {
             var itemId =  Identifier.parse(itemsToEntity.getKey());
             var entityId =  Identifier.parse(itemsToEntity.getValue());
-            ITEMS_TO_ENTITIES.put(getItem(itemId),
-                //? if >26 {
-                BuiltInRegistries.ENTITY_TYPE.getOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, entityId)
-                //?} else {
-                /*BuiltInRegistries.ENTITY_TYPE.getHolderOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, entityId)
-                *///?}
-            ));
+            BuiltInRegistries.ITEM.getOptional(itemId).ifPresentOrElse(item -> {
+                getEntityType(entityId).ifPresentOrElse(entityTypeReference -> {
+                    ITEMS_TO_ENTITIES.put(item, entityTypeReference);
+                }, ()->LOGGER.error("Failed to load entity/item pair for entity {} in the registry", entityId));
+            }, ()-> LOGGER.error("Could not find any entity/item pair for item '{}' in the registry", itemId));
         }
         ITEMS_THAT_REQUIRE_IGNITION.clear();
         for (String s : BombsAway.CONFIG.items_that_require_ignition) {
-            ITEMS_THAT_REQUIRE_IGNITION.add(getItem(Identifier.parse(s)));
+            BuiltInRegistries.ITEM.getOptional(Identifier.parse(s)).ifPresentOrElse(item->{
+                ITEMS_THAT_REQUIRE_IGNITION.add(item);
+            }, ()-> LOGGER.error("Could not find any ignition item '{}' in the registry", s));
         }
     }
 
-    private static Item getItem(Identifier itemId) {
+    public static Optional<Holder.Reference<EntityType<?>>> getEntityType(Identifier entityId) {
+        var key = ResourceKey.create(Registries.ENTITY_TYPE, entityId);
+        return
         //? if >26 {
-        return BuiltInRegistries.ITEM.getValue(itemId);
+        BuiltInRegistries.ENTITY_TYPE.get(key);
         //?} else {
-        /*return BuiltInRegistries.ITEM.get(itemId);
-        *///?}
+        /*BuiltInRegistries.ENTITY_TYPE.getHolder(key);
+         *///?}
     }
 
     public static InteractionResult useItem(Player player, Level level, InteractionHand hand) {
@@ -90,7 +95,7 @@ public class BombsAway {
                 Vec3 playerPos = player.position();
                 if (!isGliding)
                     playerPos = playerPos.add(0, 1, 0);
-                var tnt = createEntity((ServerLevel) level, player, BombsAway.ITEMS_TO_ENTITIES.get(item), isGliding, playerPos, new CompoundTag(), true);
+                var tnt = createEntity((ServerLevel) level, player, itemStack, BombsAway.ITEMS_TO_ENTITIES.get(item), isGliding, playerPos, new CompoundTag(), true);
                 if (tnt != null) {
                     return InteractionResult.SUCCESS;
                 }
@@ -126,8 +131,8 @@ public class BombsAway {
 
     }
 
-    public static @Nullable Entity createEntity(ServerLevel serverLevel, Player player, Holder.Reference<EntityType<?>> reference, boolean isGliding, Vec3 pos, CompoundTag compoundTag, boolean finalize) {
-        EntitySpawnReason reason = EntitySpawnReason.COMMAND;
+    public static @Nullable Entity createEntity(ServerLevel serverLevel, Player player, ItemStack stack, Holder.Reference<EntityType<?>> reference, boolean isGliding, Vec3 pos, CompoundTag compoundTag, boolean finalize) {
+        EntitySpawnReason reason = EntitySpawnReason.EVENT;
         BlockPos blockPos = BlockPos.containing(pos);
         if (!Level.isInSpawnableBounds(blockPos)) {
             return null;
@@ -135,7 +140,7 @@ public class BombsAway {
             CompoundTag entityTag = compoundTag.copy();
             entityTag.putString("id", reference.key().
                     //? if >26 {
-                            identifier
+                    identifier
                     //?} else
                     //location
                     ().toString());
@@ -153,6 +158,11 @@ public class BombsAway {
                     //?} else {
                     /*((PrimedTntAccessor) primedTnt).setOwner(player);
                      *///?}
+                }
+                else if (e instanceof Bucketable bucketable) {
+                    CustomData entityData = stack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
+                    bucketable.loadFromBucketTag(entityData.copyTag());
+                    bucketable.setFromBucket(true);
                 }
                 if (BombsAway.CONFIG.addForceMultiplier && !isGliding) {
                     var multiplier = new ForceMultiplier(.3f, .5f);

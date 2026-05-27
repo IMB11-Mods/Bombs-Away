@@ -6,6 +6,10 @@ _Tired of those ground-bound players who think they can get by without a glider?
 
 Bombs Away is server-sided, players do not have to install the mod to use it on a server that has the mod installed. (If you want to use this on singleplayer worlds, obviously you need it installed.)
 
+By default, bombs can only be dropped from an Elytra or [Glider](https://modrinth.com/mod/reliable-gliders). A config option also allows launching items from the ground.
+
+2.0 also makes TNT require a Flint and Steel in the opposite hand to ignite from the air. This can also be reverted via the config.
+
 ## Configuration
 
 The configuration for this mod can be found in the `bombsaway.toml` file in the config folder, or edited ingame via [McQoy](https://modrinth.com/mod/mcqoy) or [QoMC](https://modrinth.com/mod/qomc).
@@ -23,6 +27,7 @@ addForceMultiplier = true
 
 [items_to_entities]
 tnt = "tnt"
+tnt_minecart = "tnt_minecart"
 
 ```
 
@@ -38,5 +43,5 @@ You can customize which items can be used in the offhand using the `tntIgnitersT
 
 ## Roadmap
 
-- Planned support for TNT minecarts, fire charges and more.
+- Planned support for fire charges and more.
 - Got ideas? Tell me on Discord! - https://discord.imb11.dev/

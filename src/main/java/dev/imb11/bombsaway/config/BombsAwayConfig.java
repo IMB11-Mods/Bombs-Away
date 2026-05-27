@@ -1,4 +1,4 @@
-package dev.imb11.bombsaway;
+package dev.imb11.bombsaway.config;
 
 import folk.sisby.kaleido.api.WrappedConfig;
 import folk.sisby.kaleido.lib.quiltconfig.api.annotations.Comment;
@@ -21,6 +21,13 @@ public class BombsAwayConfig extends WrappedConfig {
     @Comment("A map of items to their corresponding entities.")
     public ValueMap<String> items_to_entities = ValueMap.builder("")
             .put("tnt", "tnt")
+            .put("tnt_minecart", "tnt_minecart")
+            .put("cod_bucket", "cod")
+            .put("salmon_bucket", "salmon")
+            .put("tropical_fish_bucket", "tropical_fish")
+            .put("pufferfish_bucket", "pufferfish")
+            .put("axolotl_bucket", "axolotl")
+            .put("tadpole_bucket", "tadpole")
             .build();
 
 }

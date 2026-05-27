@@ -1,5 +1,12 @@
 {
   "values": [
-    "tnt"
+    "tnt",
+    "tnt_minecart",
+    "cod_bucket",
+    "salmon_bucket",
+    "tropical_fish_bucket",
+    "pufferfish_bucket",
+    "axolotl_bucket",
+    "tadpole_bucket"
   ]
 }

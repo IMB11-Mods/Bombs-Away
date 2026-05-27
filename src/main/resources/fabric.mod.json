@@ -3,13 +3,15 @@
   "id": "bombsaway",
   "version": "${version}",
   "name": "Bombs Away!",
-  "description": "A server-sided mod which allows TNT to be dropped on the peasants that don't have an elytra.",
+  "description": "A server-sided mod which allows TNT to be dropped on the peasants that don't have a glider.",
   "authors": [
     "IMB11",
     "cassiancc"
   ],
   "contact": {
-    "homepage": "https://modrinth.com/mod/bombs-away"
+    "homepage": "https://modrinth.com/mod/bombs-away",
+    "sources": "https://github.com/IMB11-Mods/Bombs-Away",
+    "issues": "https://github.com/IMB11-Mods/Bombs-Away/issues"
   },
   "license": "All-Rights-Reserved",
   "icon": "icon.png",
