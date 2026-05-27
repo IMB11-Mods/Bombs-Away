@@ -1,7 +1,5 @@
 package dev.imb11.bombsaway.compat;
 
-import com.blackgear.vanillabackport.common.level.entities.sulfurcube.SulfurCube;
-import dev.imb11.bombsaway.BombsAway;
 import dev.imb11.bombsaway.mixin.SulfurCubeAccessor;
 import net.minecraft.world.entity.Entity;
 

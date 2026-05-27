@@ -21,6 +21,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
@@ -58,8 +59,8 @@ public class BombsAway {
             BuiltInRegistries.ITEM.getOptional(itemId).ifPresentOrElse(item -> {
                 getEntityType(entityId).ifPresentOrElse(entityTypeReference -> {
                     ITEMS_TO_ENTITIES.put(item, entityTypeReference);
-                }, ()->LOGGER.error("Failed to load entity/item pair for entity {} in the registry", entityId));
-            }, ()-> LOGGER.error("Could not find any entity/item pair for item '{}' in the registry", itemId));
+                }, ()->LOGGER.debug("Failed to load entity/item pair for entity {} in the registry", entityId));
+            }, ()-> LOGGER.debug("Could not find any entity/item pair for item '{}' in the registry", itemId));
         }
         ITEMS_THAT_REQUIRE_IGNITION.clear();
         for (String s : BombsAway.CONFIG.items_that_require_ignition) {
@@ -172,6 +173,9 @@ public class BombsAway {
                     CustomData entityData = stack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
                     bucketable.loadFromBucketTag(entityData.copyTag());
                     bucketable.setFromBucket(true);
+                }
+                if (e instanceof Slime slime) {
+                    slime.setSize(0, true);
                 }
                 if (BombsAway.CONFIG.addForceMultiplier && !isGliding) {
                     var multiplier = new ForceMultiplier(.3f, .5f);

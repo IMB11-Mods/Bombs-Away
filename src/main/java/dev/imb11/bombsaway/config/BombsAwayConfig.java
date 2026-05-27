@@ -28,8 +28,9 @@ public class BombsAwayConfig extends WrappedConfig {
             .put("pufferfish_bucket", "pufferfish")
             .put("axolotl_bucket", "axolotl")
             .put("tadpole_bucket", "tadpole")
-            //? 1.21.1
             .put("sulfur_cube_bucket", "sulfur_cube")
+            .put("slime_time:slime_bucket", "slime")
+            .put("slime_time:magma_cube_bucket", "magma_cube")
             .build();
 
 }

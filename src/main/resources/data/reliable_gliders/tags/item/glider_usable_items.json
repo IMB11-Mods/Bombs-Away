@@ -7,6 +7,9 @@
     "tropical_fish_bucket",
     "pufferfish_bucket",
     "axolotl_bucket",
-    "tadpole_bucket"
+    "tadpole_bucket",
+    { "id": "minecraft:sulfur_cube_bucket", "required": false },
+    { "id": "minecraft:slime_bucket", "required": false },
+    { "id": "minecraft:magma_cube_bucket", "required": false }
   ]
 }

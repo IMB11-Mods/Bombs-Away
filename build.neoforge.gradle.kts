@@ -247,13 +247,6 @@ publishMods {
         minecraftVersions.add(property("deps.minecraft") as String)
         minecraftVersions.addAll(additionalVersions)
         optional("mcqoy")
-    }
-
-    curseforge {
-        projectId = property("publish.curseforge") as String
-        accessToken = env.CURSEFORGE_API_KEY.orNull()
-        minecraftVersions.add(property("deps.minecraft") as String)
-        minecraftVersions.addAll(additionalVersions)
-        optional("mcqoy")
+        optional("reliable-gliders")
     }
 }
