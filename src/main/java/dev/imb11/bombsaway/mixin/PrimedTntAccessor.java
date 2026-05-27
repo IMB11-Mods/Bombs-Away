@@ -8,10 +8,10 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(PrimedTnt.class)
 public interface PrimedTntAccessor {
     //? if <26 {
-    /*@Accessor
-    void setOwner(LivingEntity owner);
-    *///?} else {
     @Accessor
+    void setOwner(LivingEntity owner);
+    //?} else {
+    /*@Accessor
     void setOwner(net.minecraft.world.entity.EntityReference<LivingEntity> owner);
-    //?}
+    *///?}
 }

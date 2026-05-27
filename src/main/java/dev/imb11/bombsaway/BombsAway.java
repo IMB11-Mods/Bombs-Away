@@ -1,6 +1,7 @@
 package dev.imb11.bombsaway;
 
 import dev.imb11.bombsaway.compat.GlidersCompat;
+import dev.imb11.bombsaway.compat.VanillaBackportCompat;
 import dev.imb11.bombsaway.config.BombsAwayConfig;
 import dev.imb11.bombsaway.mixin.PrimedTntAccessor;
 import dev.imb11.bombsaway.platform.Platform;
@@ -12,7 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
@@ -49,11 +50,11 @@ public class BombsAway {
     }
 
     public static void updateVariablesFromConfig() {
-        TNT_IGNITERS = TagKey.create(Registries.ITEM, Identifier.parse(CONFIG.tntIgnitersTag));
+        TNT_IGNITERS = TagKey.create(Registries.ITEM, ResourceLocation.parse(CONFIG.tntIgnitersTag));
         ITEMS_TO_ENTITIES.clear();
         for (Map.Entry<String, String> itemsToEntity : BombsAway.CONFIG.items_to_entities) {
-            var itemId =  Identifier.parse(itemsToEntity.getKey());
-            var entityId =  Identifier.parse(itemsToEntity.getValue());
+            var itemId =  ResourceLocation.parse(itemsToEntity.getKey());
+            var entityId =  ResourceLocation.parse(itemsToEntity.getValue());
             BuiltInRegistries.ITEM.getOptional(itemId).ifPresentOrElse(item -> {
                 getEntityType(entityId).ifPresentOrElse(entityTypeReference -> {
                     ITEMS_TO_ENTITIES.put(item, entityTypeReference);
@@ -62,41 +63,47 @@ public class BombsAway {
         }
         ITEMS_THAT_REQUIRE_IGNITION.clear();
         for (String s : BombsAway.CONFIG.items_that_require_ignition) {
-            BuiltInRegistries.ITEM.getOptional(Identifier.parse(s)).ifPresentOrElse(item->{
+            BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(s)).ifPresentOrElse(item->{
                 ITEMS_THAT_REQUIRE_IGNITION.add(item);
             }, ()-> LOGGER.error("Could not find any ignition item '{}' in the registry", s));
         }
     }
 
-    public static Optional<Holder.Reference<EntityType<?>>> getEntityType(Identifier entityId) {
+    public static Optional<Holder.Reference<EntityType<?>>> getEntityType(ResourceLocation entityId) {
         var key = ResourceKey.create(Registries.ENTITY_TYPE, entityId);
         return
         //? if >26 {
-        BuiltInRegistries.ENTITY_TYPE.get(key);
-        //?} else {
-        /*BuiltInRegistries.ENTITY_TYPE.getHolder(key);
-         *///?}
+        /*BuiltInRegistries.ENTITY_TYPE.get(key);
+        *///?} else {
+        BuiltInRegistries.ENTITY_TYPE.getHolder(key);
+         //?}
     }
 
     public static InteractionResult useItem(Player player, Level level, InteractionHand hand) {
         ItemStack itemStack =  player.getItemInHand(hand);
         Item item = itemStack.getItem();
         if (BombsAway.ITEMS_TO_ENTITIES.containsKey(item) && !level.isClientSide() && BombsAway.CONFIG.enabled) {
-            boolean hasFlintOffhand = getItemInOppositeHand(player, hand).is(Objects.requireNonNull(BombsAway.TNT_IGNITERS)) || !BombsAway.ITEMS_THAT_REQUIRE_IGNITION.contains(item);
+            boolean hasFlintInHand = getItemInOppositeHand(player, hand).is(Objects.requireNonNull(BombsAway.TNT_IGNITERS));
+            boolean canLaunch = hasFlintInHand || !BombsAway.ITEMS_THAT_REQUIRE_IGNITION.contains(item);
             boolean isGliding = player.isFallFlying() || (Platform.isModLoaded("reliable_gliders") && GlidersCompat.isGliding(player));
             boolean isGlidingOrAllowedToLaunchFromGround = isGliding || BombsAway.CONFIG.allowLaunchingItemsFromTheGround;
-            if (hasFlintOffhand && isGlidingOrAllowedToLaunchFromGround) {
+            if (canLaunch && isGlidingOrAllowedToLaunchFromGround) {
                 player.setItemInHand(hand, ItemUtils.createFilledResult(itemStack, player, getUseRemainder(itemStack, player)));
                 //? if >26 {
-                player.getCooldowns().addCooldown(itemStack, BombsAway.CONFIG.tickCooldown);
-                //?} else {
-                /*player.getCooldowns().addCooldown(item, BombsAway.CONFIG.tickCooldown);
-                *///?}
+                /*player.getCooldowns().addCooldown(itemStack, BombsAway.CONFIG.tickCooldown);
+                *///?} else {
+                player.getCooldowns().addCooldown(item, BombsAway.CONFIG.tickCooldown);
+                //?}
                 Vec3 playerPos = player.position();
                 if (!isGliding)
                     playerPos = playerPos.add(0, 1, 0);
-                var tnt = createEntity((ServerLevel) level, player, itemStack, BombsAway.ITEMS_TO_ENTITIES.get(item), isGliding, playerPos, new CompoundTag(), true);
+                var tnt = createEntity((ServerLevel) level, player, itemStack, BombsAway.ITEMS_TO_ENTITIES.get(item), isGliding, hasFlintInHand, playerPos, new CompoundTag(), true);
                 if (tnt != null) {
+                    //? if =1.21.1 {
+                    if (Platform.isModLoaded("vanillabackport") && hasFlintInHand) {
+                        VanillaBackportCompat.lightCube(tnt);
+                    }
+                    //?}
                     return InteractionResult.SUCCESS;
                 }
 
@@ -116,23 +123,25 @@ public class BombsAway {
 
     private static ItemStack getUseRemainder(ItemStack itemStack, Player player) {
         //? if >26 {
-        if (itemStack.has(DataComponents.USE_REMAINDER))
+        /*if (itemStack.has(DataComponents.USE_REMAINDER))
             return Objects.requireNonNull(itemStack.get(DataComponents.USE_REMAINDER)).convertIntoRemainder(itemStack, itemStack.count(), player.hasInfiniteMaterials(), player::handleExtraItemsCreatedOnUse);
-        //?} else {
-        /*if (itemStack.getItem() instanceof MobBucketItem) {
+        *///?} else {
+        if (itemStack.getItem() instanceof MobBucketItem) {
             return Items.WATER_BUCKET.getDefaultInstance();
         } else if (itemStack.is(Items.WATER_BUCKET) || itemStack.is(Items.LAVA_BUCKET)) {
             return Items.BUCKET.getDefaultInstance();
+        } else if (itemStack.getItem() instanceof BucketItem) {
+            return Items.BUCKET.getDefaultInstance();
         }
-        *///?}
+        //?}
         else {
             return ItemStack.EMPTY;
         }
 
     }
 
-    public static @Nullable Entity createEntity(ServerLevel serverLevel, Player player, ItemStack stack, Holder.Reference<EntityType<?>> reference, boolean isGliding, Vec3 pos, CompoundTag compoundTag, boolean finalize) {
-        EntitySpawnReason reason = EntitySpawnReason.EVENT;
+    public static @Nullable Entity createEntity(ServerLevel serverLevel, Player player, ItemStack stack, Holder.Reference<EntityType<?>> reference, boolean isGliding, boolean hasFlintOffhand, Vec3 pos, CompoundTag compoundTag, boolean finalize) {
+        MobSpawnType reason = MobSpawnType.EVENT;
         BlockPos blockPos = BlockPos.containing(pos);
         if (!Level.isInSpawnableBounds(blockPos)) {
             return null;
@@ -140,24 +149,24 @@ public class BombsAway {
             CompoundTag entityTag = compoundTag.copy();
             entityTag.putString("id", reference.key().
                     //? if >26 {
-                    identifier
-                    //?} else
-                    //location
+                    /*identifier
+                    *///?} else
+                    location
                     ().toString());
             //? if >26 {
-            Entity entity = EntityType.loadEntityRecursive(entityTag, serverLevel, reason, e -> {
+            /*Entity entity = EntityType.loadEntityRecursive(entityTag, serverLevel, reason, e -> {
                 e.snapTo(pos.x, pos.y, pos.z, e.getYRot(), e.getXRot());
-            //?} else {
-            /*Entity entity = EntityType.loadEntityRecursive(entityTag, serverLevel, (e) -> {
+            *///?} else {
+            Entity entity = EntityType.loadEntityRecursive(entityTag, serverLevel, (e) -> {
                 e.moveTo(pos.x, pos.y, pos.z, e.getYRot(), e.getXRot());
-            *///?}
+            //?}
                 if (e instanceof PrimedTnt primedTnt) {
                     primedTnt.setFuse(80);
                     //? if >26 {
-                    ((PrimedTntAccessor) primedTnt).setOwner(EntityReference.of(player));
-                    //?} else {
-                    /*((PrimedTntAccessor) primedTnt).setOwner(player);
-                     *///?}
+                    /*((PrimedTntAccessor) primedTnt).setOwner(EntityReference.of(player));
+                    *///?} else {
+                    ((PrimedTntAccessor) primedTnt).setOwner(player);
+                     //?}
                 }
                 else if (e instanceof Bucketable bucketable) {
                     CustomData entityData = stack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);

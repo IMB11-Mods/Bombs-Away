@@ -5,11 +5,11 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "PrimedTntAccessor",
-    "ServerPlayerMixin"
+    "ServerPlayerMixin",
+    "SulfurCubeAccessor"
   ],
   "client": [],
   "injectors": {
     "defaultRequire": 1
-  },
-  "refmap": "bombsaway-refmap.json"
+  }
 }

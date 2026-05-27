@@ -6,6 +6,9 @@ plugins {
     id("me.modmuss50.mod-publish-plugin")
 }
 
+val minecraft = stonecutter.current.version
+val mcVersion = stonecutter.current.project.substringBeforeLast('-')
+
 tasks.named<ProcessResources>("processResources") {
     fun prop(name: String) = project.property(name) as String
 
@@ -145,6 +148,10 @@ dependencies {
     implementation("folk.sisby:kaleido-config:${property("deps.kaleido")}")
     include("folk.sisby:kaleido-config:${property("deps.kaleido")}")
     modLocalRuntime("maven.modrinth:mcqoy:${property("deps.mcqoy")}")
+
+    if (stonecutter.eval(mcVersion, "<1.21.9")) {
+        modCompileOnly("maven.modrinth:vanillabackport:${property("deps.vanilla_backport")}")
+    }
 
     // Mod Menu - required by McQoy
     if (hasProperty("deps.modmenu"))
